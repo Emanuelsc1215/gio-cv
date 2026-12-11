@@ -34,7 +34,11 @@ const fotos: Record<string, { src: ImageMetadata; alt: string }[]> = {
 const cintaA = ['Avisos', 'Vinilos', 'Gran formato', 'Branding', 'Material POP'];
 const cintaB = ['Camisetas', 'Pendones', 'Mugs', 'Tarjetas', 'Redes sociales'];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const og = Astro.site ? new URL(`${base}og.jpg`, Astro.site).href : `${base}og.jpg`;
+const pagina = new URL(base, Astro.site).href;
+const og = new URL('compartir.jpg', pagina).href;
+const ogTitulo = 'GIO Publicidad: que tu marca no pase desapercibida';
+const ogDesc = 'Avisos, pendones, camisetas, tarjetas y más. Cotiza por WhatsApp.';
+const ogAlt = 'Hacemos que tu marca no pase desapercibida. GIO Publicidad, 321 662 3221';
 const titulo = 'GIO Publicidad | Avisos, impresión y diseño gráfico';
 const desc =
   'Giovanny Pulido Vélez diseña, imprime e instala publicidad para negocios: avisos luminosos, pendones, rompetráficos, vinilos, tarjetas, volantes, camisetas y souvenirs.';
@@ -47,11 +51,22 @@ const desc =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={desc} />
-    <meta property="og:title" content={titulo} />
-    <meta property="og:description" content={desc} />
+    <link rel="canonical" href={pagina} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content="GIO Publicidad" />
+    <meta property="og:url" content={pagina} />
+    <meta property="og:title" content={ogTitulo} />
+    <meta property="og:description" content={ogDesc} />
     <meta property="og:image" content={og} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
   </head>
   <body>
     <a class="saltar" href="#trabajos">Saltar a los productos</a>
