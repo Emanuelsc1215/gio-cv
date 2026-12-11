@@ -1,0 +1,219 @@
+---
+import { Image } from 'astro:assets';
+import '@fontsource/anton/latin.css';
+import '@fontsource/tilt-neon/latin.css';
+import '@fontsource-variable/space-grotesk/wght.css';
+import '../styles/global.css';
+import { sitio, escenas, muro, pedidos, pasos } from '../sitio';
+import splash from '../assets/splash.png';
+import aviso from '../assets/aviso.png';
+import rompe from '../assets/rompe.png';
+import camB from '../assets/cam_b.png';
+import camN from '../assets/cam_n.png';
+import pendon from '../assets/pendon.png';
+import mug from '../assets/mug.png';
+import alcancias from '../assets/alcancias.png';
+import qr from '../assets/qr.png';
+import tarjetas from '../assets/tarjetas.png';
+import volantes from '../assets/volantes.png';
+
+const fotos: Record<string, { src: ImageMetadata; alt: string }[]> = {
+  aviso: [{ src: aviso, alt: 'Aviso circular de doble cara con el logo de GIO Publicidad' }],
+  rompe: [{ src: rompe, alt: 'Rompetráfico de dos caras que dice: ¿Listo para hacer ruido?' }],
+  camisetas: [
+    { src: camB, alt: 'Camiseta blanca estampada con el emblema de GIO' },
+    { src: camN, alt: 'Camiseta negra con el emblema sobre pintura de colores' },
+  ],
+  pendon: [{ src: pendon, alt: 'Pendón colgante de GIO Publicidad' }],
+  mug: [{ src: mug, alt: 'Mug blanco estampado con el emblema de GIO' }],
+  alcancias: [{ src: alcancias, alt: 'Dos alcancías de madera con frases y monedas adentro' }],
+  qr: [{ src: qr, alt: 'Hablador de acrílico con un código QR' }],
+  tarjetas: [{ src: tarjetas, alt: 'Tarjetas de presentación de Giovanny Pulido Vélez' }],
+  volantes: [{ src: volantes, alt: 'Volantes a todo color en abanico' }],
+};
+const cintaA = ['Avisos', 'Vinilos', 'Gran formato', 'Branding', 'Material POP'];
+const cintaB = ['Camisetas', 'Pendones', 'Mugs', 'Tarjetas', 'Redes sociales'];
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const og = Astro.site ? new URL(`${base}og.jpg`, Astro.site).href : `${base}og.jpg`;
+const titulo = 'GIO Publicidad | Avisos, impresión y diseño gráfico';
+const desc =
+  'Giovanny Pulido Vélez diseña, imprime e instala publicidad para negocios: avisos luminosos, pendones, rompetráficos, vinilos, tarjetas, volantes, camisetas y souvenirs.';
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={desc} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={og} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" href={`${base}favicon.png`} type="image/png" />
+  </head>
+  <body>
+    <a class="saltar" href="#trabajos">Saltar a los productos</a>
+
+    <header class="barra">
+      <a class="marca" href="#inicio"><img src={`${base}marca/horizontal.svg`} alt="GIO Publicidad" width="587" height="230" /></a>
+      <nav aria-label="Principal">
+        <a class="enlace" href="#trabajos">Productos</a>
+        <a class="enlace" href="#neon">Prueba tu aviso</a>
+        <a class="enlace" href="#proceso">Proceso</a>
+        <a class="boton chico" href="#contacto">Cotizar</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="cartel" id="inicio">
+        <canvas class="pintura" aria-hidden="true"></canvas>
+        <div class="escudo" aria-hidden="true">
+          <Image class="splash" src={splash} alt="" widths={[800, 1300, 1800]} sizes="(max-width: 760px) 120vw, 72vw" loading="eager" fetchpriority="high" />
+          <img class="emblema" src={`${base}marca/emblema.svg`} alt="" width="383" height="297" />
+        </div>
+        <h1 aria-label="Hacemos que tu marca no pase desapercibida">
+          <span class="l l1" aria-hidden="true"><span>Hacemos que tu marca</span></span>
+          <span class="l l2" aria-hidden="true"><span>no pase</span></span>
+          <span class="l l3" aria-hidden="true"><span>desapercibida</span></span>
+        </h1>
+        <div class="cartel-pie">
+          <p>Soy Giovanny Pulido Vélez. Diseño, imprimo e instalo la publicidad de tu negocio.</p>
+          <div class="acciones">
+            <a class="boton" href="#contacto">Cotizar ahora</a>
+            <a class="boton hueco" href="#trabajos">Ver productos</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="cintas" aria-hidden="true">
+        {
+          [cintaB, cintaA].map((c, i) => (
+            <div class={`cinta cinta-${i ? 'a' : 'b'}`}>
+              <div class="cinta-tren">
+                {Array.from({ length: 6 }).map(() => c.map((t) => (
+                  <span>{t}<img src={`${base}marca/emblema-negro.svg`} alt="" width="383" height="297" /></span>
+                )))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <section class="escenas" id="trabajos" aria-label="Productos">
+        {
+          escenas.map((e) => (
+            <article class={`escena e-${e.id}`} style={`--w:${e.ancho}`}>
+              <div class="interior">
+                <h2>{e.nombre}</h2>
+                <div class="producto">
+                  {fotos[e.id].map((f) => (
+                    <Image src={f.src} alt={f.alt} widths={[600, 1000, 1500]} sizes="(max-width: 760px) 90vw, 50vw" />
+                  ))}
+                </div>
+                <div class="escena-pie">
+                  <p>{e.texto}</p>
+                  <a class="boton negro" href="#contacto" data-pedir={e.pedido}>Cotizar {e.nombre.toLowerCase()}</a>
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </section>
+
+      <section class="muro" aria-label="Más productos">
+        {
+          muro.map((t) => (
+            <article class={`panel p-${t.id}`}>
+              <div class="panel-texto">
+                <h2>{t.nombre}</h2>
+                <p>{t.texto}</p>
+                <a class="pedir" href="#contacto" data-pedir={t.pedido}>Cotizar {t.nombre.startsWith('QR') ? t.nombre : t.nombre.toLowerCase()}</a>
+              </div>
+              <div class="foto">
+                {fotos[t.id].map((f) => (
+                  <Image src={f.src} alt={f.alt} widths={[500, 900, 1400]} sizes="(max-width: 760px) 90vw, 45vw" />
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </section>
+
+      <section class="neon" id="neon" aria-labelledby="t-neon" data-color="magenta">
+        <div class="pared">
+          <div class="letrero encendido" aria-hidden="true">
+            <img src={`${base}marca/emblema-blanco.svg`} alt="" width="383" height="297" />
+            <span class="tubo">Tu negocio</span>
+          </div>
+        </div>
+        <div class="control">
+          <div>
+            <h2 id="t-neon">Mira tu nombre encendido</h2>
+            <label class="campo-neon">
+              <span>Nombre de tu negocio</span>
+              <input id="neon-nombre" maxlength="18" autocomplete="organization" placeholder="Tu negocio" />
+            </label>
+          </div>
+          <div class="perillas">
+            <fieldset>
+              <legend>Color de la luz</legend>
+              <div class="luces">
+                {['magenta', 'cian', 'amarillo', 'rojo', 'blanco'].map((c, i) => (
+                  <label class={`luz luz-${c}`}><input type="radio" name="luz" value={c} checked={i === 0} /><span></span><b class="sr">{c}</b></label>
+                ))}
+              </div>
+            </fieldset>
+            <button class="suiche" type="button" role="switch" aria-checked="true"><i aria-hidden="true"></i><span>Luz</span></button>
+            <a class="boton" href="#contacto" id="neon-pedir">Quiero este aviso</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="proceso" id="proceso" aria-labelledby="t-proceso">
+        <div class="impresora" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+        <div class="salida">
+          <div class="lamina">
+            <h2 id="t-proceso">De tu idea a la pared</h2>
+            <ol>
+              {pasos.map((p) => (<li><h3>{p.t}</h3><p>{p.d}</p></li>))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="contacto" id="contacto" aria-labelledby="t-contacto">
+        <div class="contacto-txt">
+          <h2 id="t-contacto">¿Listo para hacer ruido?</h2>
+          <p>Marca lo que necesitas y tu mensaje llega armado al WhatsApp de Gio.</p>
+          <a class="numero" href={`https://wa.me/${sitio.whatsapp}`} target="_blank" rel="noopener">
+            <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M16 2.7A13.2 13.2 0 0 0 4.6 22.6L2.7 29.3l6.9-1.8A13.2 13.2 0 1 0 16 2.7Zm0 24.1c-2 0-4-.5-5.7-1.6l-.4-.2-4 1 1-3.9-.2-.4A10.9 10.9 0 1 1 16 26.800Zm6-8.200c-.3-.2-2-1-2.200-1.100-.3-.1-.5-.2-.7.200l-1 1.200c-.2.300-.4.300-.7.100a8.900 8.900 0 0 1-4.400-3.900c-.3-.6.3-.5.9-1.700.1-.2 0-.4 0-.6l-1-2.400c-.3-.6-.5-.5-.7-.500h-.6c-.2 0-.6.100-.9.400-1.500 1.500-1.400 3.700.1 5.800 2.500 3.600 4.900 4.700 7.300 5.400 1 .3 2 .2 2.700.100.800-.1 2-.8 2.300-1.600.300-.8.300-1.500.200-1.600-.1-.2-.300-.3-.6-.400Z"/></svg>
+            {sitio.visible}
+          </a>
+        </div>
+        <form class="pedido" data-whatsapp={sitio.whatsapp} novalidate>
+          <fieldset>
+            <legend>Qué necesitas</legend>
+            <div class="fichas">
+              {pedidos.map((p) => (<label class="ficha"><input type="checkbox" name="trabajo" value={p} /><span>{p}</span></label>))}
+            </div>
+            <p class="error" id="error-trabajo" role="alert" hidden>Marca al menos una opción o cuéntale tu idea a Gio.</p>
+          </fieldset>
+          <label class="campo"><span>Tu nombre o el de tu negocio</span><input name="nombre" autocomplete="organization" /></label>
+          <label class="campo"><span>Tu idea: medidas, cantidad, fecha</span><textarea name="idea" rows="3"></textarea></label>
+          <button class="boton" type="submit">Enviar por WhatsApp</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <img src={`${base}marca/horizontal.svg`} alt="" width="587" height="230" loading="lazy" />
+      <p>GIO Publicidad, de Giovanny Pulido Vélez</p>
+      <a href="#inicio">Volver arriba</a>
+    </footer>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>
