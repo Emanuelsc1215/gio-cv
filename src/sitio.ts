@@ -1,4 +1,14 @@
 // Datos y textos del sitio. Cambia lo que necesites solo en este archivo.
+
+// CÓMO SE VE LA PÁGINA. Son dos interruptores independientes:
+//   estilo:   'elegante' (negro, blanco y magenta)  o  'colorida' (la primera versión)
+//   imagenes: 'reales'   (fotos de los trabajos)    o  '3d'       (muestras con el logo de GIO)
+// Para volver a la primera versión: estilo 'colorida' e imagenes '3d'.
+export const apariencia: { estilo: 'elegante' | 'colorida'; imagenes: 'reales' | '3d' } = {
+  estilo: 'elegante',
+  imagenes: 'reales',
+};
+
 export const sitio = {
   // Indicativo de Colombia (57) + número, sin espacios ni "+"
   whatsapp: '573216623221',

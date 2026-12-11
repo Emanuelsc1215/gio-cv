@@ -1,0 +1,92 @@
+/* Fotos reales: tamaños de cada recorte (funciona con los dos estilos) */
+[data-imagenes='reales'] .e-aviso img { height: 72svh; right: 9vw; bottom: 5svh; }
+[data-imagenes='reales'] .e-rompe img { height: 74svh; right: 14vw; bottom: 3svh; }
+[data-imagenes='reales'] .e-camisetas img { height: 62svh; right: 5vw; bottom: 6svh; }
+[data-imagenes='reales'] .e-camisetas img:first-child { right: calc(5vw + 46svh); bottom: 2svh; }
+[data-imagenes='reales'] .e-tarjetas img { height: 78svh; right: 14vw; bottom: 2svh; }
+[data-imagenes='reales'] .p-volantes img { height: 78%; right: 4%; bottom: 6%; }
+[data-imagenes='reales'] .p-pendon img { height: 58%; right: 9%; bottom: 5%; }
+[data-imagenes='reales'] .p-qr img { height: 56%; right: -1px; bottom: -1px; }
+[data-imagenes='reales'] .p-alcancias img { width: 86%; right: 6%; bottom: -1px; filter: none; }
+[data-imagenes='reales'] .p-mug img { width: 78%; left: 9%; bottom: 9%; }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  [data-imagenes='reales'] .producto img { bottom: 25svh !important; }
+  [data-imagenes='reales'] :is(.e-aviso, .e-rompe, .e-tarjetas) img { height: 44svh; max-height: 90vw; right: 50%; }
+  [data-imagenes='reales'] .e-camisetas img { height: auto; width: 47vw; right: 3vw; bottom: 35svh !important; }
+  [data-imagenes='reales'] .e-camisetas img:first-child { right: 49vw; bottom: 27svh !important; }
+}
+@media (max-width: 760px) {
+  [data-imagenes='reales'] .panel .foto img { width: 78%; }
+  [data-imagenes='reales'] .panel.p-pendon .foto img { width: 52%; margin-bottom: 2rem; }
+  [data-imagenes='reales'] .panel.p-qr .foto img { width: 56%; margin-bottom: -1px; }
+}
+
+/* Estilo elegante: negro, blanco, grises y un solo acento magenta */
+[data-estilo='elegante'] {
+  --grafito: #161616; --plata: #e3e3e2; --linea: rgb(255 255 255 / 0.16);
+
+  ::selection { background: var(--magenta); }
+  .barra { border-bottom: 1px solid var(--linea); }
+  .boton { font-weight: 600; border-width: 1px; }
+  .pedir { font-weight: 600; }
+
+  /* Portada: letra más contenida a la izquierda, emblema con aire a la derecha */
+  .cartel { padding-bottom: 5rem; }
+  .l1, .l3 { color: var(--hueso); }
+  .l1 > span, .l3 > span { -webkit-text-stroke: 0; }
+  .splash { filter: grayscale(1) brightness(0.3); }
+
+  .cintas { height: auto; margin: 0; border-block: 1px solid var(--linea); }
+  .cinta-b { display: none; }
+  .cinta-a { position: static; width: auto; transform: none; background: var(--negro); color: var(--hueso); font-size: 1.35rem; }
+  .cinta span { gap: 2.4rem; padding: 1rem 0 1rem 2.4rem; letter-spacing: 0.02em; }
+  .cinta img { width: 34px; filter: invert(1); opacity: 0.55; }
+
+  .escena { background: var(--hueso); }
+  .e-camisetas { background: var(--plata); }
+  .e-rompe, .e-tarjetas { background: var(--grafito); color: var(--hueso); }
+  .e-rompe .negro, .e-tarjetas .negro { background: var(--hueso); border-color: var(--hueso); color: #0a0a0a; }
+  .escena h2 { font-size: min(calc((100vw - 2 * var(--borde)) / var(--w) * 0.6), 30svh); margin-top: 0.05em; }
+  .e-rompe h2 { margin-top: 0.22em; }
+  .escena-pie p { font-weight: 400; }
+  .producto img { filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.26)); }
+
+  .panel h2 { font-size: clamp(2.3rem, 3.8vw, 4.1rem); }
+  .p-volantes, .p-mug { background: var(--hueso); }
+  .p-qr { background: var(--plata); }
+  .p-pendon, .p-alcancias { background: var(--grafito); color: var(--hueso); }
+  .p-pendon .pedir, .p-alcancias .pedir { background: var(--hueso); color: #0a0a0a; }
+
+  .neon h2 { font-size: clamp(2.3rem, 4.2vw, 4.4rem); }
+
+  .proceso { background: var(--plata); }
+  .lamina h2 { font-size: clamp(2.8rem, 6.6vw, 7rem); }
+  .lamina ol { gap: 1.5rem; }
+  .lamina li { border-top: 2px solid #0a0a0a; padding: 1.3rem 0 0; min-height: 0; }
+  .lamina li:nth-child(n) { background: none; color: #0a0a0a; }
+  .lamina li p { font-weight: 400; }
+
+  .contacto { background: var(--negro); color: var(--hueso); border-top: 1px solid var(--linea); }
+  .contacto h2 { font-size: clamp(3rem, 6vw, 6.4rem); line-height: 1.06; }
+  .contacto-txt p { font-weight: 400; }
+  .numero { color: var(--magenta); text-decoration-thickness: 2px; }
+  .pedido { background: var(--grafito); }
+  .pedido input, .pedido textarea { background: #0f0f0f; border-width: 1px; }
+  .ficha span { border-width: 1px; font-weight: 500; }
+  .ficha input:checked + span { background: var(--magenta); border-color: var(--magenta); }
+  .campo :is(input, textarea):focus { border-color: var(--magenta); }
+  .error { color: #ff7dbb; }
+  footer { border-top: 1px solid var(--linea); }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  [data-estilo='elegante'] {
+    .cartel { --k: min(56vw, 98svh); }
+    h1, .cartel-pie { margin-inline: 0; }
+    .cartel-pie { width: auto; flex-direction: column; align-items: flex-start; margin-top: 2.2rem; }
+    .escudo { width: min(62vw, 118svh); left: auto; right: -7vw; top: 50%; margin: 0; translate: 0 -46%; }
+  }
+}
+@media (max-width: 760px) {
+  [data-estilo='elegante'] .escena h2 { font-size: min(calc((100vw - 2 * var(--borde)) / var(--w) * 0.8), 18svh); }
+  [data-estilo='elegante'] .lamina li { padding-bottom: 0.6rem; }
+}

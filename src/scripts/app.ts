@@ -9,7 +9,10 @@ const MOV = '(prefers-reduced-motion: no-preference)';
 const azar = (a: number, b: number) => a + Math.random() * (b - a);
 
 /* ---------- Pintura del cartel ---------- */
-const TINTAS = ['#ff2e93', '#19c3ff', '#ffd60a', '#e5383b', '#b6f02e', '#a855f7'];
+const TINTAS =
+  document.documentElement.dataset.estilo === 'elegante'
+    ? ['#222222', '#2c2c2c', '#1b1b1b', '#ff2e93']
+    : ['#ff2e93', '#19c3ff', '#ffd60a', '#e5383b', '#b6f02e', '#a855f7'];
 const cartel = $<HTMLElement>('.cartel');
 const lienzo = $<HTMLCanvasElement>('.pintura');
 const ctx = lienzo.getContext('2d')!;

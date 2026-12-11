@@ -4,33 +4,16 @@ import '@fontsource/anton/latin.css';
 import '@fontsource/tilt-neon/latin.css';
 import '@fontsource-variable/space-grotesk/wght.css';
 import '../styles/global.css';
-import { sitio, escenas, muro, pedidos, pasos } from '../sitio';
+import '../styles/elegante.css';
+import { cargarFotos } from '../fotos';
+import { apariencia, sitio, escenas, muro, pedidos, pasos } from '../sitio';
 import splash from '../assets/splash.png';
-import aviso from '../assets/aviso.png';
-import rompe from '../assets/rompe.png';
-import camB from '../assets/cam_b.png';
-import camN from '../assets/cam_n.png';
-import pendon from '../assets/pendon.png';
-import mug from '../assets/mug.png';
-import alcancias from '../assets/alcancias.png';
-import qr from '../assets/qr.png';
-import tarjetas from '../assets/tarjetas.png';
-import volantes from '../assets/volantes.png';
 
-const fotos: Record<string, { src: ImageMetadata; alt: string }[]> = {
-  aviso: [{ src: aviso, alt: 'Aviso circular de doble cara con el logo de GIO Publicidad' }],
-  rompe: [{ src: rompe, alt: 'Rompetráfico de dos caras que dice: ¿Listo para hacer ruido?' }],
-  camisetas: [
-    { src: camB, alt: 'Camiseta blanca estampada con el emblema de GIO' },
-    { src: camN, alt: 'Camiseta negra con el emblema sobre pintura de colores' },
-  ],
-  pendon: [{ src: pendon, alt: 'Pendón colgante de GIO Publicidad' }],
-  mug: [{ src: mug, alt: 'Mug blanco estampado con el emblema de GIO' }],
-  alcancias: [{ src: alcancias, alt: 'Dos alcancías de madera con frases y monedas adentro' }],
-  qr: [{ src: qr, alt: 'Hablador de acrílico con un código QR' }],
-  tarjetas: [{ src: tarjetas, alt: 'Tarjetas de presentación de Giovanny Pulido Vélez' }],
-  volantes: [{ src: volantes, alt: 'Volantes a todo color en abanico' }],
-};
+// ESTILO e IMAGENES permiten probar la otra versión sin tocar sitio.ts
+const estilo = process.env.ESTILO || apariencia.estilo;
+const imagenes = (process.env.IMAGENES || apariencia.imagenes) as 'reales' | '3d';
+const fotos = await cargarFotos(imagenes);
+const seccion = imagenes === 'reales' ? 'Trabajos' : 'Productos';
 const cintaA = ['Avisos', 'Vinilos', 'Gran formato', 'Branding', 'Material POP'];
 const cintaB = ['Camisetas', 'Pendones', 'Mugs', 'Tarjetas', 'Redes sociales'];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -45,7 +28,7 @@ const desc =
 ---
 
 <!doctype html>
-<html lang="es-CO">
+<html lang="es-CO" data-estilo={estilo} data-imagenes={imagenes}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,12 +52,12 @@ const desc =
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
   </head>
   <body>
-    <a class="saltar" href="#trabajos">Saltar a los productos</a>
+    <a class="saltar" href="#trabajos">Saltar a los {seccion.toLowerCase()}</a>
 
     <header class="barra">
       <a class="marca" href="#inicio"><img src={`${base}marca/horizontal.svg`} alt="GIO Publicidad" width="587" height="230" /></a>
       <nav aria-label="Principal">
-        <a class="enlace" href="#trabajos">Productos</a>
+        <a class="enlace" href="#trabajos">{seccion}</a>
         <a class="enlace" href="#neon">Prueba tu aviso</a>
         <a class="enlace" href="#proceso">Proceso</a>
         <a class="boton chico" href="#contacto">Cotizar</a>
@@ -97,7 +80,7 @@ const desc =
           <p>Soy Giovanny Pulido Vélez. Diseño, imprimo e instalo la publicidad de tu negocio.</p>
           <div class="acciones">
             <a class="boton" href="#contacto">Cotizar ahora</a>
-            <a class="boton hueco" href="#trabajos">Ver productos</a>
+            <a class="boton hueco" href="#trabajos">Ver {seccion.toLowerCase()}</a>
           </div>
         </div>
       </section>
@@ -116,7 +99,7 @@ const desc =
         }
       </div>
 
-      <section class="escenas" id="trabajos" aria-label="Productos">
+      <section class="escenas" id="trabajos" aria-label={seccion}>
         {
           escenas.map((e) => (
             <article class={`escena e-${e.id}`} style={`--w:${e.ancho}`}>
@@ -137,7 +120,7 @@ const desc =
         }
       </section>
 
-      <section class="muro" aria-label="Más productos">
+      <section class="muro" aria-label={`Más ${seccion.toLowerCase()}`}>
         {
           muro.map((t) => (
             <article class={`panel p-${t.id}`}>
