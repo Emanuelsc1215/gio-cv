@@ -6,13 +6,15 @@ import '@fontsource-variable/space-grotesk/wght.css';
 import '../styles/global.css';
 import '../styles/elegante.css';
 import { cargarFotos } from '../fotos';
-import { apariencia, sitio, escenas, muro, pedidos, pasos } from '../sitio';
+import { apariencia, sitio, categorias, muro, pedidos, pasos, catalogo } from '../sitio';
 import splash from '../assets/splash.png';
 
 // ESTILO e IMAGENES permiten probar la otra versión sin tocar sitio.ts
 const estilo = process.env.ESTILO || apariencia.estilo;
 const imagenes = (process.env.IMAGENES || apariencia.imagenes) as 'reales' | '3d';
 const fotos = await cargarFotos(imagenes);
+const fotosCatalogo = import.meta.glob<{ default: ImageMetadata }>('../assets/catalogo/*.jpg', { eager: true });
+const foto = (id: string, n: number) => fotosCatalogo[`../assets/catalogo/${id}-${n}.jpg`].default;
 const seccion = imagenes === 'reales' ? 'Trabajos' : 'Productos';
 const cintaA = ['Avisos', 'Vinilos', 'Gran formato', 'Branding', 'Material POP'];
 const cintaB = ['Camisetas', 'Pendones', 'Mugs', 'Tarjetas', 'Redes sociales'];
@@ -52,14 +54,13 @@ const desc =
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
   </head>
   <body>
-    <a class="saltar" href="#trabajos">Saltar a los {seccion.toLowerCase()}</a>
+    <a class="saltar" href="#avisos">Saltar a los {seccion.toLowerCase()}</a>
 
     <header class="barra">
       <a class="marca" href="#inicio"><img src={`${base}marca/horizontal.svg`} alt="GIO Publicidad" width="587" height="230" /></a>
       <nav aria-label="Principal">
-        <a class="enlace" href="#trabajos">{seccion}</a>
+        {categorias.map((c) => <a class="enlace" href={`#${c.id}`}>{c.nombre}</a>)}
         <a class="enlace" href="#neon">Prueba tu aviso</a>
-        <a class="enlace" href="#proceso">Proceso</a>
         <a class="boton chico" href="#contacto">Cotizar</a>
       </nav>
     </header>
@@ -80,7 +81,7 @@ const desc =
           <p>Soy Giovanny Pulido Vélez. Diseño, imprimo e instalo la publicidad de tu negocio.</p>
           <div class="acciones">
             <a class="boton" href="#contacto">Cotizar ahora</a>
-            <a class="boton hueco" href="#trabajos">Ver {seccion.toLowerCase()}</a>
+            <a class="boton hueco" href="#avisos">Ver {seccion.toLowerCase()}</a>
           </div>
         </div>
       </section>
@@ -99,45 +100,87 @@ const desc =
         }
       </div>
 
-      <section class="escenas" id="trabajos" aria-label={seccion}>
-        {
-          escenas.map((e) => (
-            <article class={`escena e-${e.id}`} style={`--w:${e.ancho}`}>
-              <div class="interior">
-                <h2>{e.nombre}</h2>
-                <div class="producto">
-                  {fotos[e.id].map((f) => (
-                    <Image src={f.src} alt={f.alt} widths={[600, 1000, 1500]} sizes="(max-width: 760px) 90vw, 50vw" />
-                  ))}
+      {
+        categorias.slice(0, 1).map((cat, ci) => (
+          <>
+            <section class={`categoria c-${cat.id}`} id={cat.id} aria-labelledby={`t-${cat.id}`}>
+              <article class={`escena e-${cat.imagen}`} style={`--w:${cat.ancho}`}>
+                <div class="interior">
+                  <h2 id={`t-${cat.id}`}>{cat.nombre}</h2>
+                  <div class="producto">
+                    {fotos[cat.imagen].map((f) => (
+                      <Image src={f.src} alt={f.alt} widths={[600, 1000, 1500]} sizes="(max-width: 760px) 90vw, 50vw" loading={ci ? 'lazy' : 'eager'} />
+                    ))}
+                  </div>
+                  <div class="escena-pie">
+                    <p>{cat.texto}</p>
+                    <div class="acciones">
+                      <a class="boton negro" href="#contacto" data-pedir={cat.pedido}>{cat.boton}</a>
+                      <a class="ver-mas" href={`#${cat.catalogo[0] ? `cat-${cat.catalogo[0]}` : `m-${cat.muro[0]}`}`}>Ver {cat.catalogo.length ? 'trabajos' : 'productos'}</a>
+                    </div>
+                  </div>
                 </div>
-                <div class="escena-pie">
-                  <p>{e.texto}</p>
-                  <a class="boton negro" href="#contacto" data-pedir={e.pedido}>Cotizar {e.nombre.toLowerCase()}</a>
-                </div>
+              </article>
+              <div class="contenido-cat">
+                {cat.catalogo.length > 0 && (
+                  <div class="catalogo">
+                    {cat.catalogo.map((id, i) => {
+                      const c = catalogo.find((x) => x.id === id)!;
+                      return (
+                        <article class="producto-cat" id={`cat-${c.id}`} aria-labelledby={`n-${c.id}`}>
+                          <div class="ficha-cat">
+                            <span class="indice">{String(i + 1).padStart(2, '0')}</span>
+                            <h3 id={`n-${c.id}`}>{c.nombre}</h3>
+                            <p>{c.texto}</p>
+                            <ul class="datos">{c.datos.map((d) => <li>{d}</li>)}</ul>
+                            <a class="boton chico" href="#contacto" data-pedir={c.pedido} data-detalle={c.nombre}>Cotizar</a>
+                          </div>
+                          <div class="galeria">
+                            <ul class="carril" aria-label={`Fotos de ${c.nombre.toLowerCase()}`}>
+                              {c.fotos.map((n, k) => (
+                                <li>
+                                  <button type="button" class="miniatura" aria-label={`Ver en grande: ${c.nombre}, foto ${k + 1} de ${c.fotos.length}`}>
+                                    <Image src={foto(c.id, n)} alt="" widths={[360, 720, 1200]} sizes="(max-width: 760px) 76vw, 30vw" />
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                            <div class="flechas" hidden>
+                              <button type="button" class="flecha" data-dir="-1" aria-label="Fotos anteriores">←</button>
+                              <button type="button" class="flecha" data-dir="1" aria-label="Fotos siguientes">→</button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+                {cat.muro.length > 0 && (
+                  <div class={`muro muro-${cat.muro.length}`}>
+                    {cat.muro.map((id) => {
+                      const t = muro.find((x) => x.id === id)!;
+                      return (
+                        <article class={`panel p-${t.id}`} id={`m-${t.id}`}>
+                          <div class="panel-texto">
+                            <h3>{t.nombre}</h3>
+                            <p>{t.texto}</p>
+                            <a class="pedir" href="#contacto" data-pedir={t.pedido}>Cotizar {t.nombre.startsWith('QR') ? t.nombre : t.nombre.toLowerCase()}</a>
+                          </div>
+                          <div class="foto">
+                            {fotos[t.id].map((f) => (
+                              <Image src={f.src} alt={f.alt} widths={[500, 900, 1400]} sizes="(max-width: 760px) 90vw, 45vw" />
+                            ))}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </article>
-          ))
-        }
-      </section>
-
-      <section class="muro" aria-label={`Más ${seccion.toLowerCase()}`}>
-        {
-          muro.map((t) => (
-            <article class={`panel p-${t.id}`}>
-              <div class="panel-texto">
-                <h2>{t.nombre}</h2>
-                <p>{t.texto}</p>
-                <a class="pedir" href="#contacto" data-pedir={t.pedido}>Cotizar {t.nombre.startsWith('QR') ? t.nombre : t.nombre.toLowerCase()}</a>
-              </div>
-              <div class="foto">
-                {fotos[t.id].map((f) => (
-                  <Image src={f.src} alt={f.alt} widths={[500, 900, 1400]} sizes="(max-width: 760px) 90vw, 45vw" />
-                ))}
-              </div>
-            </article>
-          ))
-        }
-      </section>
+            </section>
+          </>
+        ))
+      }
 
       <section class="neon" id="neon" aria-labelledby="t-neon" data-color="magenta">
         <div class="pared">
@@ -168,6 +211,88 @@ const desc =
           </div>
         </div>
       </section>
+
+      {
+        categorias.slice(1).map((cat, ci) => (
+          <>
+            <section class={`categoria c-${cat.id}`} id={cat.id} aria-labelledby={`t-${cat.id}`}>
+              <article class={`escena e-${cat.imagen}`} style={`--w:${cat.ancho}`}>
+                <div class="interior">
+                  <h2 id={`t-${cat.id}`}>{cat.nombre}</h2>
+                  <div class="producto">
+                    {fotos[cat.imagen].map((f) => (
+                      <Image src={f.src} alt={f.alt} widths={[600, 1000, 1500]} sizes="(max-width: 760px) 90vw, 50vw" loading="lazy" />
+                    ))}
+                  </div>
+                  <div class="escena-pie">
+                    <p>{cat.texto}</p>
+                    <div class="acciones">
+                      <a class="boton negro" href="#contacto" data-pedir={cat.pedido}>{cat.boton}</a>
+                      <a class="ver-mas" href={`#${cat.catalogo[0] ? `cat-${cat.catalogo[0]}` : `m-${cat.muro[0]}`}`}>Ver {cat.catalogo.length ? 'trabajos' : 'productos'}</a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+              <div class="contenido-cat">
+                {cat.catalogo.length > 0 && (
+                  <div class="catalogo">
+                    {cat.catalogo.map((id, i) => {
+                      const c = catalogo.find((x) => x.id === id)!;
+                      return (
+                        <article class="producto-cat" id={`cat-${c.id}`} aria-labelledby={`n-${c.id}`}>
+                          <div class="ficha-cat">
+                            <span class="indice">{String(i + 1).padStart(2, '0')}</span>
+                            <h3 id={`n-${c.id}`}>{c.nombre}</h3>
+                            <p>{c.texto}</p>
+                            <ul class="datos">{c.datos.map((d) => <li>{d}</li>)}</ul>
+                            <a class="boton chico" href="#contacto" data-pedir={c.pedido} data-detalle={c.nombre}>Cotizar</a>
+                          </div>
+                          <div class="galeria">
+                            <ul class="carril" aria-label={`Fotos de ${c.nombre.toLowerCase()}`}>
+                              {c.fotos.map((n, k) => (
+                                <li>
+                                  <button type="button" class="miniatura" aria-label={`Ver en grande: ${c.nombre}, foto ${k + 1} de ${c.fotos.length}`}>
+                                    <Image src={foto(c.id, n)} alt="" widths={[360, 720, 1200]} sizes="(max-width: 760px) 76vw, 30vw" />
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                            <div class="flechas" hidden>
+                              <button type="button" class="flecha" data-dir="-1" aria-label="Fotos anteriores">←</button>
+                              <button type="button" class="flecha" data-dir="1" aria-label="Fotos siguientes">→</button>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+                {cat.muro.length > 0 && (
+                  <div class={`muro muro-${cat.muro.length}`}>
+                    {cat.muro.map((id) => {
+                      const t = muro.find((x) => x.id === id)!;
+                      return (
+                        <article class={`panel p-${t.id}`} id={`m-${t.id}`}>
+                          <div class="panel-texto">
+                            <h3>{t.nombre}</h3>
+                            <p>{t.texto}</p>
+                            <a class="pedir" href="#contacto" data-pedir={t.pedido}>Cotizar {t.nombre.startsWith('QR') ? t.nombre : t.nombre.toLowerCase()}</a>
+                          </div>
+                          <div class="foto">
+                            {fotos[t.id].map((f) => (
+                              <Image src={f.src} alt={f.alt} widths={[500, 900, 1400]} sizes="(max-width: 760px) 90vw, 45vw" />
+                            ))}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+          </>
+        ))
+      }
 
       <section class="proceso" id="proceso" aria-labelledby="t-proceso">
         <div class="impresora" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
@@ -210,6 +335,12 @@ const desc =
       <p>GIO Publicidad, de Giovanny Pulido Vélez</p>
       <a href="#inicio">Volver arriba</a>
     </footer>
+    <dialog class="visor" aria-label="Foto en grande">
+      <figure><img alt="" /><figcaption></figcaption></figure>
+      <button type="button" class="visor-cerrar" aria-label="Cerrar">×</button>
+      <button type="button" class="visor-ir" data-dir="-1" aria-label="Foto anterior">←</button>
+      <button type="button" class="visor-ir" data-dir="1" aria-label="Foto siguiente">→</button>
+    </dialog>
     <script>
       import '../scripts/app';
     </script>

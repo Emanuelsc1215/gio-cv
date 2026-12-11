@@ -8,3 +8,6 @@ originales/
 .claude/
 .mcp.json
 .env*
+imagenes/
+respaldos/
+qr/

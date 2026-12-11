@@ -157,8 +157,9 @@ mm.add(MOV, () => {
     );
     gsap.fromTo($('h2', e), { xPercent: i % 2 ? 14 : -14 }, { xPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: e, start: 'top bottom', end: 'top top', scrub: true } });
     // La escena que queda debajo retrocede
-    if (lista[i + 1])
-      gsap.to($('.interior', e), { scale: 0.9, opacity: 0.5, ease: 'none', scrollTrigger: { trigger: lista[i + 1], start: 'top bottom', end: 'top top', scrub: true } });
+    const encima = e.nextElementSibling;
+    if (encima)
+      gsap.to($('.interior', e), { scale: 0.92, opacity: 0.4, ease: 'none', scrollTrigger: { trigger: encima, start: 'top bottom', end: 'top top', scrub: true } });
   });
 
   gsap.fromTo('.lamina', { yPercent: -92 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.salida', start: 'top 70%', end: 'bottom 100%', scrub: 0.4 } });
@@ -199,6 +200,57 @@ mm.add(MOV, () => {
   return () => luz(true);
 });
 
+/* ---------- Catálogo: carriles y visor ---------- */
+for (const g of $$<HTMLElement>('.galeria')) {
+  const carril = $<HTMLElement>('.carril', g);
+  const flechas = $<HTMLElement>('.flechas', g);
+  const [atras, adelante] = $$<HTMLButtonElement>('.flecha', g);
+  const revisar = () => {
+    const sobra = carril.scrollWidth - carril.clientWidth;
+    flechas.hidden = sobra < 4;
+    atras.disabled = carril.scrollLeft < 4;
+    adelante.disabled = carril.scrollLeft > sobra - 4;
+  };
+  $$<HTMLButtonElement>('.flecha', g).forEach((b) =>
+    b.addEventListener('click', () => carril.scrollBy({ left: Number(b.dataset.dir) * carril.clientWidth * 0.8, behavior: matchMedia(MOV).matches ? 'smooth' : 'auto' })),
+  );
+  carril.addEventListener('scroll', revisar, { passive: true });
+  new ResizeObserver(revisar).observe(carril);
+}
+
+const visor = $<HTMLDialogElement>('.visor');
+const grande = $<HTMLImageElement>('img', visor);
+const pie = $<HTMLElement>('figcaption', visor);
+let lista: HTMLButtonElement[] = [];
+let actual = 0;
+let origen: HTMLButtonElement | null = null;
+const mostrar = (i: number) => {
+  actual = (i + lista.length) % lista.length;
+  const chica = $<HTMLImageElement>('img', lista[actual]);
+  grande.sizes = '92vw';
+  grande.srcset = chica.srcset;
+  grande.src = chica.src;
+  const nombre = lista[actual].closest('.producto-cat')!.querySelector('h3')!.textContent;
+  pie.textContent = `${nombre} · ${actual + 1} de ${lista.length}`;
+  grande.alt = `${nombre}, foto ${actual + 1} de ${lista.length}`;
+};
+$$<HTMLButtonElement>('.miniatura').forEach((b) =>
+  b.addEventListener('click', () => {
+    lista = $$<HTMLButtonElement>('.miniatura', b.closest('.carril')!);
+    origen = b;
+    mostrar(lista.indexOf(b));
+    visor.showModal();
+  }),
+);
+$$<HTMLButtonElement>('.visor-ir').forEach((b) => b.addEventListener('click', () => mostrar(actual + Number(b.dataset.dir))));
+$('.visor-cerrar').addEventListener('click', () => visor.close());
+visor.addEventListener('click', (e) => e.target === visor && visor.close());
+visor.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') mostrar(actual + 1);
+  if (e.key === 'ArrowLeft') mostrar(actual - 1);
+});
+visor.addEventListener('close', () => origen?.focus());
+
 /* ---------- Pedido por WhatsApp ---------- */
 const form = $<HTMLFormElement>('.pedido');
 const error = $<HTMLElement>('#error-trabajo');
@@ -208,7 +260,13 @@ const marcar = (v: string) => {
   if (c) c.checked = true;
   error.hidden = true;
 };
-$$<HTMLElement>('[data-pedir]').forEach((a) => a.addEventListener('click', () => marcar(a.dataset.pedir!)));
+$$<HTMLElement>('[data-pedir]').forEach((a) =>
+  a.addEventListener('click', () => {
+    marcar(a.dataset.pedir!);
+    const d = a.dataset.detalle;
+    if (d && d !== a.dataset.pedir && !idea.value.includes(d)) idea.value = [`${d}.`, idea.value.trim()].filter(Boolean).join('\n');
+  }),
+);
 $('#neon-pedir').addEventListener('click', () => {
   marcar('Avisos');
   const n = entrada.value.trim();

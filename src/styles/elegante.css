@@ -90,3 +90,10 @@
   [data-estilo='elegante'] .escena h2 { font-size: min(calc((100vw - 2 * var(--borde)) / var(--w) * 0.8), 18svh); }
   [data-estilo='elegante'] .lamina li { padding-bottom: 0.6rem; }
 }
+[data-estilo='elegante'] {
+  .p-tarjetas { background: var(--grafito); color: var(--hueso); }
+  .p-tarjetas .pedir { background: var(--hueso); color: #0a0a0a; }
+  .c-personalizados .p-alcancias { background: var(--grafito); }
+  .c-personalizados .p-qr { background: var(--plata); }
+  .escena .ver-mas { color: inherit; }
+}

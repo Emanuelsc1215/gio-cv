@@ -9,7 +9,7 @@ const limpiar = {
       const html = await readFile(new URL('index.html', dir), 'utf8');
       const carpeta = new URL('_astro/', dir);
       for (const f of await readdir(carpeta)) {
-        if (f.endsWith('.png') && !html.includes(f)) await rm(new URL(f, carpeta));
+        if (/\.(png|jpe?g)$/.test(f) && !html.includes(f)) await rm(new URL(f, carpeta));
       }
     },
   },
